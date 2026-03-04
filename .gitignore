@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+*.whl
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Distribution
+*.tar.gz
+*.zip
+
+# Logs
+*.log
+
+# Exports (user-generated BVH files)
+exports/
+*.bvh
+
+# MediaPipe model cache
+mediapipe/
+
+# Misc
+*.bak
+*.tmp
+tmpclaude-*
