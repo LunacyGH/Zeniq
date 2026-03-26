@@ -21,6 +21,7 @@ class FrameData:
     left_hand_landmarks: list | None = None
     right_hand_landmarks: list | None = None
     face_landmarks: list | None = None
+    visibility: list | None = None  # list of float per pose landmark
 
 
 class MotionRecorder:
@@ -38,6 +39,10 @@ class MotionRecorder:
 
     @property
     def frame_count(self) -> int:
+        return len(self._frames)
+
+    @property
+    def total_frames(self) -> int:
         return len(self._frames)
 
     @property
@@ -84,6 +89,10 @@ class MotionRecorder:
                 (lm.x, lm.y, lm.z)
                 for lm in tracking_result.pose_landmarks.landmark
             ]
+            fd.visibility = [
+                lm.visibility
+                for lm in tracking_result.pose_landmarks.landmark
+            ]
 
         if tracking_result.left_hand_landmarks:
             fd.left_hand_landmarks = [
@@ -108,6 +117,16 @@ class MotionRecorder:
     def get_frames(self) -> list[FrameData]:
         return list(self._frames)
 
+    def get_frame(self, index: int) -> FrameData | None:
+        """Get a single frame by index for playback."""
+        if 0 <= index < len(self._frames):
+            return self._frames[index]
+        return None
+
+    def replace_frames(self, frames: list[FrameData]):
+        """Replace recorded frames with post-processed data."""
+        self._frames = list(frames)
+
     def clear(self):
         self._frames.clear()
         self._state = RecorderState.IDLE
@@ -115,3 +134,14 @@ class MotionRecorder:
 
     def has_data(self) -> bool:
         return len(self._frames) > 0
+
+    def load_session(self, frames: list, metadata: dict):
+        """Load frames from a saved session."""
+        self._frames = list(frames)
+        self._state = RecorderState.STOPPED
+        if metadata and "fps" in metadata:
+            n = len(frames)
+            fps = metadata["fps"]
+            self._elapsed = n / fps if fps > 0 else 0.0
+        else:
+            self._elapsed = 0.0

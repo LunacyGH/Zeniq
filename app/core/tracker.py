@@ -25,15 +25,15 @@ class TrackingResult:
 class PoseTracker:
     """Wraps MediaPipe Holistic for full-body + hands + face tracking."""
 
-    def __init__(self, min_detection_confidence: float = 0.5,
-                 min_tracking_confidence: float = 0.5):
+    def __init__(self, min_detection_confidence: float = 0.7,
+                 min_tracking_confidence: float = 0.6):
         self._mp_holistic = mp.solutions.holistic
         self._mp_drawing = mp.solutions.drawing_utils
         self._mp_drawing_styles = mp.solutions.drawing_styles
 
         self._holistic = self._mp_holistic.Holistic(
             static_image_mode=False,
-            model_complexity=1,
+            model_complexity=2,
             min_detection_confidence=min_detection_confidence,
             min_tracking_confidence=min_tracking_confidence,
         )
@@ -116,7 +116,7 @@ class PoseTracker:
         self._holistic.close()
         self._holistic = self._mp_holistic.Holistic(
             static_image_mode=False,
-            model_complexity=1,
+            model_complexity=2,
             min_detection_confidence=detection,
             min_tracking_confidence=tracking,
         )

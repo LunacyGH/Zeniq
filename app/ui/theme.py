@@ -58,7 +58,32 @@ SECTION_GAP = 2                # Gap between sections
 # ── Application ───────────────────────────────────────────────────
 APP_NAME = "ZENIQ"
 APP_SUBTITLE = "Motion Capture Studio"
-APP_VERSION = "0.1.0"
+APP_VERSION = "1.0.0"
 WINDOW_MIN_WIDTH = 1100
 WINDOW_MIN_HEIGHT = 700
 VIDEO_FPS = 30
+
+# ── 3D Viewport ─────────────────────────────────────────────────
+JOINT_COLOR_3D = "#5B9DFF"      # Blue joint dots
+BONE_COLOR_3D = "#858585"       # Gray bone lines
+GRID_COLOR_3D = "#2A2A2A"       # Subtle grid
+BG_3D = "#0A0A0A"               # 3D viewport background
+
+# Checkerboard floor (like Blender/Captury)
+FLOOR_DARK = "#111111"          # Dark tile
+FLOOR_LIGHT = "#1E1E1E"         # Light tile
+
+# Ghost frames / onion skinning (like Blender)
+GHOST_BONE = "#3D5A80"          # Muted blue bones
+GHOST_JOINT = "#2A4060"         # Darker blue joints
+
+# L/R color distinction (inspired by OpenPose)
+LEFT_BONE_3D = "#5B9DFF"        # Blue for left side
+LEFT_JOINT_3D = "#7BB3FF"       # Lighter blue joints
+RIGHT_BONE_3D = "#FF6B6B"       # Red/warm for right side
+RIGHT_JOINT_3D = "#FF8E8E"      # Lighter red joints
+CENTER_BONE_3D = "#858585"      # Gray for center joints
+CENTER_JOINT_3D = "#A0A0A0"     # Lighter gray
+
+# ── Timeline ────────────────────────────────────────────────────
+TIMELINE_HEIGHT = 48

@@ -1,13 +1,12 @@
 import customtkinter as ctk
 from tkinter import filedialog
 from app.ui.theme import (
-    BG_DARK, BG_DARKEST, BG_SECONDARY, BG_TERTIARY, BG_ELEVATED, BG_HIGHLIGHT,
+    BG_DARKEST, BG_SECONDARY, BG_TERTIARY, BG_ELEVATED, BG_HIGHLIGHT,
     ACCENT, ACCENT_HOVER, ACCENT_DIM, ACCENT_MUTED,
     TEXT_PRIMARY, TEXT_SECONDARY, TEXT_DIM,
     BORDER, BORDER_LIGHT,
     SUCCESS, DANGER, DANGER_HOVER, WARNING,
-    FONT_FAMILY, FONT_HEADING_SIZE, FONT_SUBHEADING_SIZE,
-    FONT_BODY_SIZE, FONT_SMALL_SIZE, FONT_TINY_SIZE,
+    FONT_FAMILY, FONT_SMALL_SIZE, FONT_TINY_SIZE,
     SIDEBAR_WIDTH, PADDING, PADDING_SMALL, PADDING_TINY,
     CORNER_RADIUS, BUTTON_HEIGHT, SECTION_GAP,
 )
@@ -144,6 +143,38 @@ class ControlPanel(ctk.CTkFrame):
             command=self._on_camera_toggle,
         )
         self.camera_btn.pack(fill="x")
+
+        # Load Video / Load Session buttons
+        load_row = ctk.CTkFrame(container, fg_color="transparent")
+        load_row.pack(fill="x", padx=PADDING, pady=(PADDING_SMALL, 0))
+
+        ctk.CTkButton(
+            load_row,
+            text="Load Video",
+            font=(FONT_FAMILY, FONT_SMALL_SIZE),
+            fg_color=BG_TERTIARY,
+            hover_color=BG_ELEVATED,
+            text_color=TEXT_PRIMARY,
+            height=BUTTON_HEIGHT,
+            corner_radius=CORNER_RADIUS,
+            border_width=1,
+            border_color=BORDER_LIGHT,
+            command=self._on_load_video,
+        ).pack(side="left", fill="x", expand=True, padx=(0, 2))
+
+        ctk.CTkButton(
+            load_row,
+            text="Load Session",
+            font=(FONT_FAMILY, FONT_SMALL_SIZE),
+            fg_color=BG_TERTIARY,
+            hover_color=BG_ELEVATED,
+            text_color=TEXT_PRIMARY,
+            height=BUTTON_HEIGHT,
+            corner_radius=CORNER_RADIUS,
+            border_width=1,
+            border_color=BORDER_LIGHT,
+            command=self._on_load_session,
+        ).pack(side="left", fill="x", expand=True, padx=(2, 0))
 
     # ── Recording ────────────────────────────────────────────────
 
@@ -376,6 +407,28 @@ class ControlPanel(ctk.CTkFrame):
         )
         if filepath and "on_export" in self._callbacks:
             self._callbacks["on_export"](filepath)
+
+    def _on_load_video(self):
+        filepath = filedialog.askopenfilename(
+            filetypes=[
+                ("Video files", "*.mp4 *.avi *.mov *.mkv *.wmv"),
+                ("All files", "*.*"),
+            ],
+            title="Load Video for Motion Capture",
+        )
+        if filepath and "on_load_video" in self._callbacks:
+            self._callbacks["on_load_video"](filepath)
+
+    def _on_load_session(self):
+        filepath = filedialog.askopenfilename(
+            filetypes=[
+                ("ZENIQ session", "*.zeniq"),
+                ("All files", "*.*"),
+            ],
+            title="Load ZENIQ Session",
+        )
+        if filepath and "on_load_session" in self._callbacks:
+            self._callbacks["on_load_session"](filepath)
 
     # ── UI State Updates ─────────────────────────────────────────
 

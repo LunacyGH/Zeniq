@@ -1,4 +1,4 @@
-"""Threaded webcam capture using OpenCV."""
+"""Threaded webcam capture and video file reader using OpenCV."""
 
 import threading
 import cv2
@@ -75,3 +75,42 @@ class WebcamCapture:
                 available.append(i)
                 cap.release()
         return available
+
+
+class VideoFileReader:
+    """Reads frames from a video file for offline processing."""
+
+    def __init__(self, filepath: str):
+        self._filepath = filepath
+        self._cap = cv2.VideoCapture(filepath)
+        if not self._cap.isOpened():
+            raise RuntimeError(f"Cannot open video: {filepath}")
+
+    @property
+    def fps(self) -> float:
+        return self._cap.get(cv2.CAP_PROP_FPS) or 30.0
+
+    @property
+    def total_frames(self) -> int:
+        return int(self._cap.get(cv2.CAP_PROP_FRAME_COUNT))
+
+    @property
+    def width(self) -> int:
+        return int(self._cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+
+    @property
+    def height(self) -> int:
+        return int(self._cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+    def read(self):
+        """Read next frame. Returns (frame, frame_index) or (None, -1) at end."""
+        ret, frame = self._cap.read()
+        if not ret:
+            return None, -1
+        idx = int(self._cap.get(cv2.CAP_PROP_POS_FRAMES)) - 1
+        return frame, idx
+
+    def release(self):
+        if self._cap is not None:
+            self._cap.release()
+            self._cap = None
