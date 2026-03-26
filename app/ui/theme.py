@@ -1,3 +1,16 @@
+import sys
+
+
+def get_system_font():
+    """Return the platform-specific system font."""
+    if sys.platform == 'win32':
+        return "Segoe UI"
+    elif sys.platform == 'darwin':
+        return "SF Pro Display"
+    else:
+        return "Sans"  # Generic fallback
+
+
 # ── Surface Colors (neutral gray ramp) ────────────────────────────
 BG_DARKEST = "#141414"          # Deepest background
 BG_DARK = "#1B1B1B"             # Main background
@@ -38,7 +51,7 @@ REC_COLOR = "#D94040"
 REC_PULSE = "#FF5555"
 
 # ── Fonts ─────────────────────────────────────────────────────────
-FONT_FAMILY = "Segoe UI"
+FONT_FAMILY = get_system_font()
 FONT_TITLE_SIZE = 15
 FONT_HEADING_SIZE = 12
 FONT_SUBHEADING_SIZE = 11

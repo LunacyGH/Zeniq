@@ -71,11 +71,8 @@ class LandmarkSmoother:
     def smooth(self, landmarks, timestamp: float):
         """Smooth a MediaPipe landmark list in-place and return it.
 
-        Visibility-aware: low-visibility landmarks get heavier smoothing,
-        very low visibility landmarks hold their previous value.
-
         Args:
-            landmarks: mediapipe NormalizedLandmarkList or similar
+            landmarks: mediapipe NormalizedLandmarkList or list of landmarks
             timestamp: current time in seconds
         Returns:
             The same landmarks object with smoothed coordinates.
@@ -83,33 +80,19 @@ class LandmarkSmoother:
         if landmarks is None:
             return None
 
-        for i, lm in enumerate(landmarks.landmark):
-            vis = getattr(lm, "visibility", 1.0)
+        # Handle both old API (landmarks.landmark) and new Tasks API (landmarks is a list)
+        if hasattr(landmarks, 'landmark'):
+            landmark_list = landmarks.landmark
+        else:
+            landmark_list = landmarks
 
-            # Very low visibility — hold previous filtered value
-            if vis < 0.1:
-                for axis_idx, attr in enumerate(("x", "y", "z")):
-                    key = (i, axis_idx)
-                    filt = self._filters.get(key)
-                    if filt is not None and filt._x_prev is not None:
-                        setattr(lm, attr, filt._x_prev)
-                continue
-
+        for i, lm in enumerate(landmark_list):
             for axis_idx, attr in enumerate(("x", "y", "z")):
                 key = (i, axis_idx)
                 if key not in self._filters:
-                    # Low visibility — use higher min_cutoff for heavier smoothing
-                    cutoff = self._min_cutoff * 3.0 if vis < 0.3 else self._min_cutoff
                     self._filters[key] = OneEuroFilter(
-                        min_cutoff=cutoff, beta=self._beta
+                        min_cutoff=self._min_cutoff, beta=self._beta
                     )
-                else:
-                    # Adjust existing filter cutoff based on visibility
-                    if vis < 0.3:
-                        self._filters[key].min_cutoff = self._min_cutoff * 3.0
-                    else:
-                        self._filters[key].min_cutoff = self._min_cutoff
-
                 val = getattr(lm, attr)
                 smoothed = self._filters[key](val, timestamp)
                 setattr(lm, attr, smoothed)

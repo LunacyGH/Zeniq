@@ -78,16 +78,17 @@ class MotionRecorder:
 
         fd = FrameData(timestamp=tracking_result.timestamp)
 
+        # New Tasks API: landmarks are direct lists, not wrapped in .landmark
         if tracking_result.pose_world_landmarks:
             fd.pose_world_landmarks = [
                 (lm.x, lm.y, lm.z)
-                for lm in tracking_result.pose_world_landmarks.landmark
+                for lm in tracking_result.pose_world_landmarks
             ]
 
         if tracking_result.pose_landmarks:
             fd.pose_landmarks = [
                 (lm.x, lm.y, lm.z)
-                for lm in tracking_result.pose_landmarks.landmark
+                for lm in tracking_result.pose_landmarks
             ]
             fd.visibility = [
                 lm.visibility
@@ -97,19 +98,19 @@ class MotionRecorder:
         if tracking_result.left_hand_landmarks:
             fd.left_hand_landmarks = [
                 (lm.x, lm.y, lm.z)
-                for lm in tracking_result.left_hand_landmarks.landmark
+                for lm in tracking_result.left_hand_landmarks
             ]
 
         if tracking_result.right_hand_landmarks:
             fd.right_hand_landmarks = [
                 (lm.x, lm.y, lm.z)
-                for lm in tracking_result.right_hand_landmarks.landmark
+                for lm in tracking_result.right_hand_landmarks
             ]
 
         if tracking_result.face_landmarks:
             fd.face_landmarks = [
                 (lm.x, lm.y, lm.z)
-                for lm in tracking_result.face_landmarks.landmark
+                for lm in tracking_result.face_landmarks
             ]
 
         self._frames.append(fd)

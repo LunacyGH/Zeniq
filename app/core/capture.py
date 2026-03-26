@@ -1,8 +1,22 @@
 """Threaded webcam capture and video file reader using OpenCV."""
 
+import sys
 import threading
+import logging
 import cv2
 import numpy as np
+
+logger = logging.getLogger(__name__)
+
+
+def get_video_backend():
+    """Return the platform-specific video backend for OpenCV."""
+    if sys.platform == 'win32':
+        return cv2.CAP_DSHOW
+    elif sys.platform == 'darwin':
+        return cv2.CAP_AVFOUNDATION
+    else:
+        return cv2.CAP_V4L2
 
 
 class WebcamCapture:
@@ -25,12 +39,19 @@ class WebcamCapture:
     def start(self):
         if self._running:
             return
-        self._cap = cv2.VideoCapture(self._camera_index, cv2.CAP_DSHOW)
+        
+        backend = get_video_backend()
+        self._cap = cv2.VideoCapture(self._camera_index, backend)
+        
+        # Check if camera opened successfully
+        if not self._cap.isOpened():
+            logger.error(f"Camera {self._camera_index} failed to open")
+            raise RuntimeError(f"Cannot open camera {self._camera_index}")
+        
         self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, self._width)
         self._cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self._height)
         self._cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-        if not self._cap.isOpened():
-            raise RuntimeError(f"Cannot open camera {self._camera_index}")
+        
         self._running = True
         self._thread = threading.Thread(target=self._capture_loop, daemon=True)
         self._thread.start()
@@ -39,13 +60,17 @@ class WebcamCapture:
         while self._running:
             ret, frame = self._cap.read()
             if ret:
-                with self._lock:
-                    self._frame = frame
+                if frame is not None and frame.size > 0:
+                    with self._lock:
+                        self._frame = frame
 
     def read(self):
         """Return the latest frame (BGR numpy array) or None."""
         with self._lock:
-            return self._frame.copy() if self._frame is not None else None
+            if self._frame is not None:
+                return self._frame.copy()
+            else:
+                return None
 
     def stop(self):
         self._running = False
@@ -70,7 +95,7 @@ class WebcamCapture:
         """Probe for available camera indices."""
         available = []
         for i in range(max_check):
-            cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
+            cap = cv2.VideoCapture(i, get_video_backend())
             if cap.isOpened():
                 available.append(i)
                 cap.release()
